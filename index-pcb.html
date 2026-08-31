@@ -1,0 +1,1610 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- ===== SEO: под локальный поиск в Праге ===== -->
+<title>Ремонт компьютеров и настройка Wi-Fi в Праге — IT-мастер Nazarii</title>
+<meta name="description" content="Частный IT-мастер в Праге: сборка и апгрейд ПК, ремонт компьютеров, настройка интернета и Wi-Fi, прокладка локальных сетей, Linux-серверы, сайты и CRM. Оценка по описанию или фото — бесплатно.">
+<meta name="keywords" content="ремонт компьютеров Прага, настройка Wi-Fi сети Прага, сборка ПК Прага, компьютерный мастер Прага, настройка интернета Прага, прокладка сети Прага, IT помощь Прага">
+<meta name="author" content="Nazarii">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#071410">
+
+<!-- ПЛЕЙСХОЛДЕР: адрес сайта, когда появится домен -->
+<link rel="canonical" href="https://example.com/">
+
+<!-- Open Graph — как выглядит ссылка при отправке в Telegram / WhatsApp -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Nazarii — IT-мастер в Праге">
+<meta property="og:description" content="Соберу ПК, настрою Wi-Fi, проложу сеть. Прага, выезд на дом и в офис. Оценка бесплатно.">
+<!-- ПЛЕЙСХОЛДЕР: og:url и og:image (картинка 1200×630) -->
+<meta property="og:url" content="https://example.com/">
+<meta property="og:image" content="https://example.com/og.jpg">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%8C%3C/text%3E%3C/svg%3E">
+
+<style>
+/* ============================================================
+   КОНЦЕПТ: HARDWARE PCB BOARD
+   Сайт = печатная плата. Тёмно-зелёная паяльная маска,
+   золотые дорожки, блоки-микросхемы, бегущий по дорожкам ток.
+   ------------------------------------------------------------
+   Хотите чёрную плату вместо зелёной — поменяйте --mask/--mask-2.
+   Хотите другой цвет «тока» — --live.
+   ============================================================ */
+:root{
+  --mask:    #071410;   /* паяльная маска, тёмно-зелёная */
+  --mask-2:  #0A1D15;
+  --pkg:     #151A17;   /* корпус микросхемы */
+  --pkg-2:   #101512;
+  --line:    #24312A;
+  --line-2:  #34463C;
+
+  --gold:    #E3B341;   /* дорожки и пины */
+  --gold-d:  #8A6A1E;
+  --live:    #FFF0B8;   /* ток в дорожке */
+  --led:     #C3F53C;   /* светодиоды и CTA */
+  --amber:   #FFC400;   /* тумблер / индикация */
+
+  --txt:     #DFE8E0;
+  --muted:   #8CA096;
+  --silk:    rgba(226,238,228,.72);
+  --silk-d:  rgba(226,238,228,.26);
+
+  --r:   10px;
+  --maxw: 1120px;
+
+  --f: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+       "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{
+  scroll-behavior:smooth; scroll-padding-top:90px;
+  -webkit-text-size-adjust:100%; background:var(--mask);
+}
+body{
+  margin:0; position:relative;
+  background:transparent;
+  color:var(--txt); font-family:var(--f);
+  font-size:17px; line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{max-width:100%; display:block}
+a{color:inherit; text-decoration:none}
+h1,h2,h3{margin:0; line-height:1.12; letter-spacing:-.02em; font-weight:700}
+p{margin:0}
+ul{margin:0; padding:0; list-style:none}
+::selection{background:var(--gold); color:#0A0F0C}
+:focus-visible{outline:2px solid var(--led); outline-offset:3px; border-radius:4px}
+
+/* ============================================================
+   СЛОЙ 1 — САМА ПЛАТА (текстура: маска, мелкие дорожки, переходные отверстия)
+   ============================================================ */
+.pcb{
+  position:fixed; inset:0; z-index:-2; pointer-events:none;
+  background-color:var(--mask);
+  background-image:
+    /* переходные отверстия (via) */
+    radial-gradient(circle at 50% 50%,
+      rgba(227,179,65,.34) 0 1.1px,
+      rgba(227,179,65,.10) 1.1px 2.3px,
+      transparent 2.5px),
+    /* мелкая сетка дорожек */
+    repeating-linear-gradient(90deg, transparent 0 39px, rgba(227,179,65,.06) 39px 40px),
+    repeating-linear-gradient(0deg,  transparent 0 39px, rgba(227,179,65,.06) 39px 40px),
+    /* диагональная разводка */
+    repeating-linear-gradient(45deg, transparent 0 79px, rgba(227,179,65,.04) 79px 80px),
+    repeating-linear-gradient(-45deg, transparent 0 119px, rgba(227,179,65,.028) 119px 120px);
+  background-size:40px 40px, 40px 40px, 40px 40px, 113px 113px, 170px 170px;
+  background-position:20px 20px, 0 0, 0 0, 0 0, 0 0;
+}
+.pcb::after{
+  content:""; position:absolute; inset:0;
+  background:
+    radial-gradient(1000px 600px at 78% -10%, rgba(120,255,140,.06), transparent 62%),
+    radial-gradient(900px 700px at -12% 40%, rgba(227,179,65,.05), transparent 60%),
+    radial-gradient(120% 100% at 50% 50%, transparent 45%, rgba(0,0,0,.55) 100%);
+}
+
+/* Кромка платы + реперные метки по углам экрана */
+.edge{
+  position:fixed; inset:9px; z-index:3; pointer-events:none;
+  border:1px solid rgba(227,179,65,.16); border-radius:8px;
+}
+.edge i{
+  position:absolute; width:9px; height:9px; border-radius:50%;
+  border:1px solid rgba(227,179,65,.4); background:rgba(227,179,65,.12);
+}
+.edge i:nth-child(1){top:8px;  left:8px}
+.edge i:nth-child(2){top:8px;  right:8px}
+.edge i:nth-child(3){bottom:8px; left:8px}
+.edge i:nth-child(4){bottom:8px; right:8px}
+
+/* ============================================================
+   СЛОЙ 2 — ШИНА ПИТАНИЯ (SVG, строится скриптом по высоте страницы)
+   ============================================================ */
+/* Свечение собрано из слоёв, а не из SVG-фильтра: filter в единицах
+   objectBoundingBox раздувал бы область на тысячи пикселей вниз —
+   у вертикальной дорожки bbox высотой во всю страницу. */
+#bus{position:absolute; top:0; left:0; z-index:-1; pointer-events:none}
+#bus path{fill:none; stroke-linecap:round; stroke-linejoin:round}
+#bus .t-base{stroke:var(--gold); stroke-width:3; opacity:.55}
+#bus .t-halo{stroke:rgba(255,226,140,.20); stroke-width:11}
+#bus .t-live{stroke:var(--live); stroke-width:3}
+#bus .stub{stroke:var(--gold); stroke-width:2.4; opacity:.4; transition:stroke .3s, opacity .3s}
+#bus .stub.on{stroke:var(--live); opacity:1; filter:drop-shadow(0 0 4px rgba(255,240,184,.9))}
+#bus .via{fill:var(--mask-2); stroke:var(--gold); stroke-width:1.6; opacity:.7; transition:fill .3s, stroke .3s}
+#bus .via.on{fill:var(--live); stroke:var(--live); filter:drop-shadow(0 0 5px rgba(255,240,184,.9))}
+#bus .pulse{fill:#FFFDF2; stroke:none; filter:drop-shadow(0 0 7px rgba(255,232,150,.95))}
+body.is-off #bus{opacity:0; transition:opacity .25s}
+
+.wrap{width:100%; max-width:var(--maxw); margin-inline:auto; padding-inline:22px}
+
+/* ============================================================
+   ШЕЛКОГРАФИЯ (белые надписи на плате)
+   ============================================================ */
+.silk{
+  display:flex; align-items:center; gap:11px;
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--silk); margin-bottom:18px;
+}
+.silk__ln{
+  flex:1; height:1px;
+  background:repeating-linear-gradient(90deg, var(--silk-d) 0 3px, transparent 3px 8px);
+}
+.silk__id{color:var(--gold)}
+
+/* Светодиод на плате */
+.led{
+  width:9px; height:9px; border-radius:50%; flex:none;
+  background:#1E2A20; border:1px solid #33453A;
+  transition:background .3s, box-shadow .35s, border-color .3s;
+}
+.led.on{
+  background:var(--led); border-color:var(--led);
+  box-shadow:0 0 10px 1px rgba(195,245,60,.75), 0 0 22px 4px rgba(195,245,60,.22);
+}
+.led.flash{animation:ledFlash .5s ease-out}
+@keyframes ledFlash{
+  0%{box-shadow:0 0 0 0 rgba(195,245,60,.9); background:#fff}
+  100%{box-shadow:0 0 10px 1px rgba(195,245,60,.75)}
+}
+body.is-off .led{background:#1A231C !important; border-color:#2A3630 !important; box-shadow:none !important}
+
+/* ============================================================
+   МИКРОСХЕМА — базовый блок
+   ============================================================ */
+.chip{
+  position:relative;
+  margin-inline:7px;
+  padding:26px 26px 30px;
+  border-radius:var(--r);
+  border:1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.035), transparent 34%),
+    linear-gradient(180deg, var(--pkg), var(--pkg-2));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.05),
+    0 22px 44px -30px #000;
+  transition:border-color .3s, filter .35s, box-shadow .3s;
+}
+/* Пины по бокам корпуса */
+.chip::before, .chip::after{
+  content:""; position:absolute; top:22px; bottom:22px; width:7px;
+  background:repeating-linear-gradient(180deg,
+    var(--gold) 0 6px, transparent 6px 15px);
+  opacity:.62; border-radius:2px;
+}
+.chip::before{left:-7px; border-radius:2px 0 0 2px}
+.chip::after{right:-7px; border-radius:0 2px 2px 0}
+.chip:hover{border-color:var(--line-2)}
+body.is-off .chip{filter:brightness(.34) saturate(.35)}
+
+/* Выемка-ключ первого вывода */
+.chip__key{
+  position:absolute; top:-1px; left:50%; transform:translateX(-50%);
+  width:26px; height:13px; border-radius:0 0 13px 13px;
+  background:var(--mask); border:1px solid var(--line); border-top:0;
+}
+
+/* ============================================================
+   ШАПКА — краевой разъём платы
+   ============================================================ */
+.hdr{
+  position:sticky; top:0; z-index:60;
+  background:rgba(7,20,16,.82);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid transparent; transition:border-color .25s, background .25s;
+}
+.hdr.is-stuck{background:rgba(7,20,16,.94); border-bottom-color:var(--line)}
+/* золотые «ножевые» контакты под шапкой */
+.hdr::after{
+  content:""; position:absolute; left:0; right:0; bottom:-5px; height:5px;
+  background:repeating-linear-gradient(90deg,
+    rgba(227,179,65,.5) 0 14px, transparent 14px 24px);
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+          mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  opacity:.55; pointer-events:none;
+}
+.hdr__in{display:flex; align-items:center; gap:18px; height:70px}
+
+.logo{display:flex; align-items:center; gap:11px; font-weight:700; white-space:nowrap}
+.logo small{
+  display:block; font-family:var(--mono); font-size:10.5px; font-weight:500;
+  color:var(--gold); letter-spacing:.2em; text-transform:uppercase; line-height:1.3;
+}
+
+.nav{display:flex; gap:2px; margin-left:auto; font-family:var(--mono); font-size:12.5px; letter-spacing:.1em; text-transform:uppercase}
+.nav a{padding:9px 12px; border-radius:6px; color:var(--muted); transition:color .2s, background .2s}
+.nav a:hover{color:var(--txt); background:rgba(227,179,65,.08)}
+.nav a.is-active{color:var(--gold); background:rgba(227,179,65,.10)}
+
+.burger{
+  display:none; margin-left:auto; width:44px; height:44px; flex:none; padding:0;
+  border:1px solid var(--line-2); border-radius:8px; background:transparent; color:var(--txt); cursor:pointer;
+}
+.burger span{display:block; width:18px; height:1.5px; background:currentColor; margin:4px auto; transition:transform .25s, opacity .2s}
+.burger[aria-expanded="true"] span:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+.burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+.burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+
+.mnav{display:none; border-top:1px solid var(--line); background:var(--mask-2)}
+.mnav.is-open{display:block}
+.mnav a{display:block; padding:15px 22px; border-bottom:1px solid var(--line); font-size:17px}
+.mnav a:last-child{border-bottom:0; color:var(--led)}
+
+/* ============================================================
+   КНОПКИ
+   ============================================================ */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  padding:14px 24px; border-radius:8px; border:1px solid transparent;
+  font:inherit; font-size:16px; font-weight:600; line-height:1; cursor:pointer; white-space:nowrap;
+  transition:transform .12s, background .2s, border-color .2s, color .2s, box-shadow .2s;
+}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:19px; height:19px; flex:none}
+.btn--acc{
+  background:linear-gradient(180deg, #D6FF52, var(--led)); color:#0A1207;
+  box-shadow:0 0 0 1px rgba(195,245,60,.5), 0 10px 30px -14px rgba(195,245,60,.9);
+}
+.btn--acc:hover{box-shadow:0 0 0 1px rgba(195,245,60,.8), 0 14px 34px -12px rgba(195,245,60,1)}
+.btn--ghost{border-color:var(--gold-d); color:var(--gold); background:rgba(227,179,65,.06)}
+.btn--ghost:hover{border-color:var(--gold); background:rgba(227,179,65,.12)}
+.btn--sm{padding:10px 16px; font-size:14px}
+.btn--lg{padding:17px 28px; font-size:17px}
+
+/* ============================================================
+   СЕКЦИИ
+   ============================================================ */
+section{padding:clamp(56px, 8vw, 104px) 0; position:relative}
+.sec-head{margin-bottom:clamp(30px, 4.5vw, 48px); max-width:730px; padding-inline:7px}
+.sec-head h2{font-size:clamp(29px, 5vw, 44px)}
+.sec-head p{margin-top:15px; color:var(--muted); font-size:17px}
+
+/* ============================================================
+   HERO — процессор
+   ============================================================ */
+.hero{padding-top:clamp(40px, 6vw, 74px)}
+.cpu{position:relative; margin:0 9px; padding:clamp(28px, 4.4vw, 52px)}
+.cpu__pins{position:absolute; background-repeat:repeat; opacity:.6}
+.cpu__pins--t, .cpu__pins--b{
+  left:52px; right:52px; height:8px;
+  background:repeating-linear-gradient(90deg, var(--gold) 0 6px, transparent 6px 15px);
+}
+.cpu__pins--t{top:-8px}
+.cpu__pins--b{bottom:-8px}
+.cpu__pins--l, .cpu__pins--r{
+  top:52px; bottom:52px; width:8px;
+  background:repeating-linear-gradient(180deg, var(--gold) 0 6px, transparent 6px 15px);
+}
+.cpu__pins--l{left:-8px}
+.cpu__pins--r{right:-8px}
+.cpu__ihs{
+  position:relative; padding:clamp(26px, 3.6vw, 46px);
+  border-radius:12px; border:1px solid var(--line-2);
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.06), transparent 38%),
+    linear-gradient(160deg, #1C231F, #141A16 45%, #0F1512);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 30px 60px -34px #000;
+  transition:filter .35s;
+}
+body.is-off .cpu__ihs{filter:brightness(.34) saturate(.35)}
+/* штрих-полировка теплораспределителя */
+.cpu__ihs::before{
+  content:""; position:absolute; inset:0; border-radius:12px; pointer-events:none;
+  background:repeating-linear-gradient(112deg, rgba(255,255,255,.022) 0 2px, transparent 2px 5px);
+}
+.cpu__mark{position:absolute; top:14px; right:18px; font-family:var(--mono); font-size:10.5px; letter-spacing:.2em; color:var(--silk-d)}
+.cpu__notch{position:absolute; top:12px; left:12px; width:14px; height:14px; border-left:2px solid var(--gold); border-top:2px solid var(--gold); opacity:.6}
+
+.pill{
+  display:inline-flex; align-items:center; gap:9px;
+  padding:7px 14px 7px 11px; border:1px solid var(--line-2); border-radius:6px;
+  background:rgba(0,0,0,.28); font-family:var(--mono); font-size:12px;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:24px;
+}
+.hero h1{font-size:clamp(34px, 6.4vw, 66px); letter-spacing:-.035em; max-width:17ch; position:relative}
+.hero h1 em{font-style:normal; color:var(--gold); text-shadow:0 0 26px rgba(227,179,65,.35)}
+.hero__lead{margin-top:24px; max-width:56ch; font-size:clamp(16.5px, 2.1vw, 19px); color:var(--muted)}
+.hero__lead b{color:var(--txt); font-weight:600}
+.hero__cta{display:flex; flex-wrap:wrap; gap:12px; margin-top:32px}
+.hero__note{margin-top:15px; font-size:14px; color:var(--muted); font-family:var(--mono); letter-spacing:.04em}
+
+/* Полоса фактов = ряд конденсаторов/маркировки */
+.facts{
+  display:grid; grid-template-columns:repeat(3, 1fr); gap:1px;
+  margin-top:clamp(34px, 5vw, 54px);
+  background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden;
+}
+.facts div{background:rgba(0,0,0,.30); padding:22px 22px}
+.facts b{display:block; font-family:var(--mono); font-size:clamp(18px, 2.6vw, 23px); letter-spacing:.02em; color:var(--gold)}
+.facts span{display:block; margin-top:7px; font-size:14.5px; color:var(--muted); line-height:1.5}
+
+/* ============================================================
+   ОБО МНЕ
+   ============================================================ */
+.about{display:grid; grid-template-columns:1.12fr .88fr; gap:clamp(22px, 3.4vw, 40px); align-items:start}
+.about__txt p + p{margin-top:17px}
+.about__txt p{font-size:clamp(16.5px, 1.9vw, 18.5px); color:var(--muted)}
+.about__txt strong{color:var(--txt); font-weight:600}
+
+.chk{display:grid; gap:14px}
+.chk li{display:flex; gap:12px; font-size:15.5px; color:var(--muted); line-height:1.5}
+.chk svg{width:19px; height:19px; flex:none; margin-top:2px; color:var(--gold)}
+.chk b{color:var(--txt); font-weight:600}
+
+/* ПЛЕЙСХОЛДЕР ФОТО — см. закомментированный блок в разметке «Обо мне» */
+.photo{
+  aspect-ratio:4/5; width:100%; border-radius:8px; overflow:hidden; margin-top:18px;
+  border:1px dashed var(--line-2); background:rgba(0,0,0,.3);
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  color:var(--muted); font-size:14px; padding:20px;
+}
+.photo img{width:100%; height:100%; object-fit:cover}
+
+/* ============================================================
+   УСЛУГИ — россыпь мелких корпусов
+   ============================================================ */
+.grid-srv{display:grid; grid-template-columns:repeat(3, 1fr); gap:26px}
+.srv{padding:24px 22px 26px}
+.srv__ico{
+  width:42px; height:42px; border-radius:8px; display:grid; place-items:center;
+  background:rgba(227,179,65,.09); border:1px solid rgba(227,179,65,.26);
+  color:var(--gold); margin-bottom:16px;
+}
+.srv__ico svg{width:22px; height:22px}
+.srv h3{font-size:17.5px; margin-bottom:9px}
+.srv p{font-size:15px; color:var(--muted); line-height:1.6}
+.srv--wide{grid-column:span 3; display:flex; align-items:center; gap:24px}
+.srv--wide .srv__ico{margin-bottom:0; flex:none}
+.srv--wide__txt{flex:1; min-width:0}
+.srv--wide h3{margin-bottom:5px}
+
+/* ============================================================
+   ПРОЦЕСС — компоненты, нанизанные на дорожку
+   ============================================================ */
+.steps{display:grid; grid-template-columns:repeat(4, 1fr); gap:26px; position:relative}
+.steps::before{
+  content:""; position:absolute; left:20px; right:20px; top:-22px; height:2px;
+  background:repeating-linear-gradient(90deg, rgba(227,179,65,.45) 0 12px, transparent 12px 20px);
+}
+.step{padding:24px 22px 26px}
+.step h3{font-size:17px; margin-bottom:8px}
+.step p{font-size:15px; color:var(--muted); line-height:1.6}
+
+/* ============================================================
+   ЦЕНЫ — модуль индикации
+   Цифры правятся прямо в разметке, внутри <i class="seg">…</i>.
+   Это стартовые ориентиры «от», не финальный прайс.
+   ============================================================ */
+.price{padding:0; overflow:hidden}
+.price__top{
+  padding:clamp(24px, 3.4vw, 38px);
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:22px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(120deg, rgba(227,179,65,.07), transparent 58%);
+}
+.price__top h3{font-size:clamp(21px, 3vw, 28px); max-width:22ch}
+.price__top p{margin-top:11px; color:var(--muted); max-width:46ch; font-size:16px}
+
+.seg{
+  font-style:normal; font-family:var(--mono); font-size:15.5px; letter-spacing:.06em;
+  color:var(--amber); text-shadow:0 0 12px rgba(255,196,0,.55); white-space:nowrap;
+}
+body.is-off .seg{color:#4A4128; text-shadow:none}
+
+/* Категории прайса. Третья растягивается на всю ширину, чтобы
+   не оставалось дыры под самой короткой колонкой. */
+.prices{
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:clamp(26px, 3.4vw, 44px);
+  padding:clamp(24px, 3.4vw, 38px);
+  align-items:start;
+}
+.prices .pcat:nth-child(3){grid-column:1 / -1}
+
+.pcat__h{
+  display:flex; align-items:center; gap:11px; font-size:17.5px;
+  padding-bottom:13px; margin-bottom:6px; border-bottom:1px solid var(--line);
+}
+.pcat__n{
+  font-family:var(--mono); font-size:12.5px; font-weight:600; line-height:1;
+  color:var(--gold); border:1px solid var(--gold-d); border-radius:4px;
+  padding:5px 8px; background:rgba(227,179,65,.08);
+}
+
+.plist li{
+  display:flex; align-items:baseline; gap:9px;
+  padding:11px 0; border-bottom:1px solid rgba(36,49,42,.55);
+}
+.plist li:last-child{border-bottom:0}
+.plist__n{font-size:15.5px; color:var(--txt)}
+.plist__n small{
+  display:block; margin-top:3px; font-size:13px; color:var(--muted); line-height:1.45;
+}
+/* Пунктирная «выноска» между названием и ценой.
+   Пустой флекс-элемент выравнивается нижним краем по базовой линии строки,
+   поэтому пунктир держится первой строки названия, а не пояснения под ним. */
+.plist__d{
+  flex:1 1 20px; min-width:16px; height:0;
+  border-bottom:1px dotted rgba(227,179,65,.35); transform:translateY(3px);
+}
+
+.price__note{
+  padding:0 clamp(24px, 3.4vw, 38px) clamp(26px, 3.4vw, 38px);
+  color:var(--muted); font-size:15.5px; max-width:70ch;
+}
+.price__note a{color:var(--led); border-bottom:1px solid rgba(195,245,60,.4)}
+.price__note a:hover{border-bottom-color:var(--led)}
+
+/* ============================================================
+   КОНТАКТЫ — клеммный разъём, конечная точка шины
+   ============================================================ */
+.contact{
+  padding:clamp(26px, 4vw, 50px);
+  display:grid; grid-template-columns:1fr .9fr; gap:clamp(26px, 4vw, 48px); align-items:center;
+  background:
+    radial-gradient(700px 320px at 18% -30%, rgba(195,245,60,.09), transparent 62%),
+    linear-gradient(180deg, var(--pkg), var(--pkg-2));
+  transition:box-shadow .5s, border-color .5s;
+}
+/* когда ток дошёл до контактов — разъём «под напряжением» */
+body.is-charged .contact{
+  border-color:rgba(195,245,60,.4);
+  box-shadow:0 0 0 1px rgba(195,245,60,.22), 0 0 60px -18px rgba(195,245,60,.5), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.contact h2{font-size:clamp(26px, 4.2vw, 40px)}
+.contact__lead{margin-top:15px; color:var(--muted); font-size:16.5px; max-width:44ch}
+.contact__btns{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+
+.clist{display:grid; gap:10px}
+.clist a, .clist .row{
+  display:flex; align-items:center; gap:14px; position:relative;
+  padding:15px 18px 15px 30px; border:1px solid var(--line); border-radius:6px;
+  background:rgba(0,0,0,.34); transition:border-color .2s, background .2s;
+}
+/* золотой контактный «винт» слева = клемма */
+.clist a::before, .clist .row::before{
+  content:""; position:absolute; left:10px; top:50%; transform:translateY(-50%);
+  width:9px; height:9px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #FFE9A8, var(--gold) 55%, var(--gold-d));
+  box-shadow:0 0 0 1px rgba(0,0,0,.5);
+}
+.clist a:hover{border-color:var(--gold); background:rgba(227,179,65,.07)}
+.clist svg{width:20px; height:20px; color:var(--gold); flex:none}
+.clist small{display:block; font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:.16em; text-transform:uppercase}
+.clist b{font-weight:600; font-size:16px; word-break:break-word}
+
+/* ============================================================
+   ФУТЕР — нижняя кромка платы
+   ============================================================ */
+.ftr{border-top:1px solid var(--line); padding:28px 0 36px; margin-top:20px}
+.ftr__in{display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between}
+.ftr p{font-size:14px; color:var(--muted)}
+.ftr a{color:var(--muted); transition:color .2s}
+.ftr a:hover{color:var(--gold)}
+.ftr nav{display:flex; gap:16px; flex-wrap:wrap; font-size:14px}
+/* .ftr p задаёт размер и цвет, поэтому селектор здесь должен быть не слабее */
+.ftr p.ftr__silk{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.24em;
+  text-transform:uppercase; color:var(--silk-d); margin-top:14px;
+}
+
+/* ============================================================
+   ТУМБЛЕР ПИТАНИЯ — «безумный» элемент
+   ============================================================ */
+.pwr{
+  position:fixed; right:20px; bottom:20px; z-index:120;
+  display:flex; flex-direction:column; align-items:center; gap:7px;
+}
+.pwr__plate{
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:9px;
+  padding:13px 15px 12px; border-radius:8px;
+  border:1px solid var(--line-2);
+  background:linear-gradient(180deg, #1B211D, #101512);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 16px 34px -18px #000;
+}
+/* винты по углам панели */
+.pwr__plate::before, .pwr__plate::after{
+  content:""; position:absolute; width:5px; height:5px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #6D7A72, #2C3630);
+}
+.pwr__plate::before{top:5px; left:5px}
+.pwr__plate::after{bottom:5px; right:5px}
+
+.pwr__lbl{font-family:var(--mono); font-size:9.5px; letter-spacing:.22em; color:var(--silk-d)}
+
+.pwr__sw{
+  position:relative; width:38px; height:52px; padding:0; cursor:pointer;
+  border:1px solid #313D36; border-radius:7px;
+  background:linear-gradient(180deg, #0B100D, #171E19);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.85);
+  perspective:130px;
+}
+.pwr__lever{
+  position:absolute; left:50%; bottom:13px; width:13px; height:27px;
+  transform-origin:50% 100%; transform:translateX(-50%) rotateX(0deg);
+  border-radius:7px 7px 3px 3px;
+  background:linear-gradient(180deg, #E9EFEA, #9AA6A0 55%, #5B6862);
+  box-shadow:0 3px 8px rgba(0,0,0,.7);
+  transition:transform .18s cubic-bezier(.3,1.6,.5,1);
+}
+.pwr__lever::after{
+  content:""; position:absolute; left:50%; top:-4px; transform:translateX(-50%);
+  width:17px; height:9px; border-radius:50%;
+  background:radial-gradient(circle at 40% 30%, #fff, #A9B4AE 60%, #6B7772);
+}
+.pwr__sw.is-off .pwr__lever{transform:translateX(-50%) rotateX(62deg)}
+
+.pwr__lamp{
+  width:16px; height:16px; border-radius:50%;
+  background:radial-gradient(circle at 36% 32%, #FFE9A0, var(--amber) 55%, #8A6A00);
+  box-shadow:0 0 12px 2px rgba(255,196,0,.65), inset 0 -2px 4px rgba(0,0,0,.45);
+  animation:lampBreathe 2.6s ease-in-out infinite;
+}
+@keyframes lampBreathe{
+  0%,100%{box-shadow:0 0 12px 2px rgba(255,196,0,.55), inset 0 -2px 4px rgba(0,0,0,.45)}
+  50%    {box-shadow:0 0 18px 5px rgba(255,196,0,.85), inset 0 -2px 4px rgba(0,0,0,.45)}
+}
+body.is-off .pwr__lamp{
+  background:radial-gradient(circle at 36% 32%, #3B3524, #241F12);
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.6); animation:none;
+}
+.pwr__cap{
+  font-family:var(--mono); font-size:9.5px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--silk-d); text-align:center;
+}
+
+/* ============================================================
+   ЭКРАН ПЕРЕЗАГРУЗКИ (POST)
+   ============================================================ */
+.boot{
+  position:fixed; inset:0; z-index:200; display:none;
+  background:#040705; color:var(--amber);
+  font-family:var(--mono); font-size:14px; line-height:1.85;
+  padding:clamp(22px, 6vw, 64px); overflow:hidden;
+}
+.boot.show{display:block}
+.boot::after{ /* строчная развёртка */
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(180deg, rgba(255,255,255,.045) 0 1px, transparent 1px 3px);
+}
+.boot__log{margin:0; white-space:pre-wrap; word-break:break-word; text-shadow:0 0 10px rgba(255,196,0,.45)}
+.boot__log .ok{color:var(--led)}
+.boot__log .dim{color:#7A6A38}
+.boot__bar{
+  margin-top:26px; max-width:460px; height:12px; border:1px solid #5C4E22; border-radius:2px;
+  padding:2px; opacity:0; transition:opacity .2s;
+}
+.boot__bar.on{opacity:1}
+.boot__bar i{
+  display:block; height:100%; width:0%;
+  background:repeating-linear-gradient(90deg, var(--amber) 0 6px, transparent 6px 9px);
+  transition:width .75s linear;
+}
+.boot__hint{position:absolute; right:clamp(22px,6vw,64px); bottom:clamp(22px,6vw,64px); color:#6E6030; font-size:12px}
+
+/* Вспышка светодиодов при включении */
+.flashbang{
+  position:fixed; inset:0; z-index:190; pointer-events:none; opacity:0;
+  background:radial-gradient(circle at 50% 50%, rgba(220,255,180,.9), rgba(195,245,60,.25) 40%, transparent 72%);
+}
+.flashbang.go{animation:bang .55s ease-out}
+@keyframes bang{0%{opacity:1}100%{opacity:0}}
+
+/* Затемнение платы при выключении */
+body.is-off{background:#030604}
+
+/* ============================================================
+   ЛИПКАЯ ПАНЕЛЬ НА МОБИЛЬНЫХ
+   ============================================================ */
+.sticky-cta{
+  position:fixed; left:0; right:0; bottom:0; z-index:70; display:none; gap:10px;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(7,20,16,.94);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+}
+.sticky-cta .btn{flex:1; padding:14px 10px}
+
+/* ============================================================
+   ПОЯВЛЕНИЕ БЛОКОВ
+   ============================================================ */
+.rv{opacity:0; transform:translateY(16px); transition:opacity .55s ease, transform .55s ease}
+.rv.in{opacity:1; transform:none}
+
+/* ============================================================
+   АДАПТИВ
+   ============================================================ */
+/* Пока по бокам есть поля, тумблер висит в пустоте. Как только поля
+   кончаются — он начинает перекрывать цены справа, поэтому приглушаем
+   его до наведения. Не нужно — удалите этот блок целиком. */
+@media (max-width:1180px){
+  .pwr{opacity:.42; transition:opacity .25s}
+  .pwr:hover, .pwr:focus-within{opacity:1}
+}
+
+@media (max-width:980px){
+  .nav{display:none}
+  .hdr .btn--hdr{display:none}
+  .burger{display:block}
+  .about{grid-template-columns:1fr}
+  .grid-srv{grid-template-columns:repeat(2, 1fr)}
+  .srv--wide{grid-column:span 2}
+  .steps{grid-template-columns:repeat(2, 1fr)}
+  .contact{grid-template-columns:1fr}
+  .prices{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  html{scroll-padding-top:80px}
+  .wrap{padding-inline:16px}
+  .edge{inset:5px}
+  .chip{margin-inline:6px; padding:22px 20px 24px}
+  .chip::before, .chip::after{width:6px}
+  .chip::before{left:-6px}
+  .chip::after{right:-6px}
+  .cpu{margin:0 7px; padding:0}
+  .cpu__pins--t, .cpu__pins--b{left:30px; right:30px; height:6px}
+  .cpu__pins--t{top:-6px} .cpu__pins--b{bottom:-6px}
+  .cpu__pins--l, .cpu__pins--r{top:30px; bottom:30px; width:6px}
+  .cpu__pins--l{left:-6px} .cpu__pins--r{right:-6px}
+  .facts{grid-template-columns:1fr}
+  .grid-srv{grid-template-columns:1fr}
+  .srv--wide{grid-column:span 1; flex-direction:column; align-items:flex-start; gap:14px}
+  .steps{grid-template-columns:1fr}
+  .steps::before{display:none}
+  .hero__cta .btn{flex:1 1 100%}
+  .contact__btns .btn{flex:1 1 100%}
+  .sticky-cta{display:flex}
+  .ftr{padding-bottom:96px}
+  .logo small{display:none}
+  /* маркировка корпуса налезает на шелкографию — на узком экране убираем */
+  .cpu__mark{display:none}
+  /* тумблер поднимается над липкой панелью и уменьшается */
+  /* align-items:flex-end — иначе подпись шире панельки и её обрезает край экрана */
+  .pwr{right:10px; bottom:84px; gap:5px; align-items:flex-end}
+  .pwr__plate{padding:9px 11px 8px; gap:7px}
+  .pwr__lbl{display:none}
+  .pwr__sw{width:32px; height:44px}
+  .pwr__lever{width:11px; height:23px; bottom:11px}
+  .pwr__lamp{width:13px; height:13px}
+  .pwr__cap{font-size:8.5px; letter-spacing:.16em}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}
+  .rv{opacity:1; transform:none}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Плата: текстура и кромка -->
+<div class="pcb" aria-hidden="true"></div>
+<div class="edge" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<!-- Шина питания: строится скриптом по фактической высоте страницы -->
+<svg id="bus" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <path id="busBase" class="t-base"></path>
+  <path id="busHalo" class="t-halo" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"></path>
+  <path id="busLive" class="t-live" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"></path>
+  <g id="pads"></g>
+  <g id="pulses"></g>
+</svg>
+
+<!-- ============================================================
+     ШАПКА
+     ============================================================ -->
+<header class="hdr" id="hdr">
+  <div class="wrap hdr__in">
+    <a class="logo" href="#top">
+      <span class="led on" aria-hidden="true"></span>
+      <span>Nazarii<small>IT · Praha · rev 1.0</small></span>
+    </a>
+
+    <nav class="nav" id="nav">
+      <a href="#about">Обо мне</a>
+      <a href="#services">Услуги</a>
+      <a href="#process">Процесс</a>
+      <a href="#ceny">Цены</a>
+      <a href="#contact">Контакты</a>
+    </nav>
+
+    <!-- Telegram -->
+    <a class="btn btn--acc btn--sm btn--hdr" href="https://t.me/whxuu" target="_blank" rel="noopener">Написать</a>
+
+    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="mnav">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <nav class="mnav" id="mnav">
+    <a href="#about">Обо мне</a>
+    <a href="#services">Услуги</a>
+    <a href="#process">Процесс</a>
+    <a href="#ceny">Цены</a>
+    <a href="#contact">Контакты</a>
+    <!-- Telegram -->
+    <a href="https://t.me/whxuu" target="_blank" rel="noopener">Написать в Telegram →</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- ============================================================
+     1. HERO — центральный процессор платы
+     ============================================================ -->
+<section class="hero">
+  <div class="wrap">
+    <div class="cpu" data-node>
+      <!-- Пины лежат внутри .cpu__ihs: это и есть видимый корпус.
+           Снаружи, на .cpu, они бы отъехали на величину его паддинга. -->
+      <div class="cpu__ihs">
+        <span class="cpu__pins cpu__pins--t" aria-hidden="true"></span>
+        <span class="cpu__pins cpu__pins--b" aria-hidden="true"></span>
+        <span class="cpu__pins cpu__pins--l" aria-hidden="true"></span>
+        <span class="cpu__pins cpu__pins--r" aria-hidden="true"></span>
+
+        <span class="cpu__notch" aria-hidden="true"></span>
+        <span class="cpu__mark">NZ-CORE · PRAHA</span>
+
+        <div class="silk">
+          <span class="led" aria-hidden="true"></span>
+          <span class="silk__id">CPU</span>
+          <span class="silk__ln"></span>
+          <span>Главный блок</span>
+        </div>
+
+        <span class="pill">Прага · выезд на дом и в офис</span>
+
+        <h1>Соберу ПК, настрою Wi-Fi, <em>проложу сеть</em> — быстро и по-человечески</h1>
+
+        <p class="hero__lead">
+          Меня зовут <b>Nazarii</b>. Я частный IT-мастер: разбираюсь в железе, софте и сетях.
+          Приеду, найду настоящую причину и починю — без «попробуйте перезагрузить»
+          и без счёта за воздух.
+        </p>
+
+        <div class="hero__cta">
+          <!-- Telegram -->
+          <a class="btn btn--acc btn--lg" href="https://t.me/whxuu" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.9 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7L18.3 6c.4-.3-.1-.5-.6-.2L6.9 12.4l-4.6-1.4c-1-.3-1-1 .2-1.5L20.6 2.4c.8-.3 1.5.2 1.3 1.9z"/></svg>
+            Написать в Telegram
+          </a>
+          <a class="btn btn--ghost btn--lg" href="tel:+420720512085">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.9.6 2.8a2 2 0 0 1-.4 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2z"/></svg>
+            +420 720 512 085
+          </a>
+        </div>
+
+        <p class="hero__note">// оценка задачи — бесплатно, по описанию или фото</p>
+
+        <div class="facts">
+          <div><b>BSc · CS</b><span>Высшее профильное образование в Computer Science</span></div>
+          <div><b>KYIVSTAR</b><span>Опыт работы в техподдержке крупного оператора</span></div>
+          <div><b>20 UNITS</b><span>Спроектировал и проложил сеть на объекте — с удалённым управлением</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     2. ОБО МНЕ
+     ============================================================ -->
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="silk">
+        <span class="silk__id">01</span>
+        <span class="silk__ln"></span>
+        <span>Обо мне</span>
+      </div>
+      <h2>Не угадываю, а диагностирую</h2>
+    </div>
+
+    <div class="about">
+      <div class="chip rv" data-node>
+        <span class="chip__key" aria-hidden="true"></span>
+        <div class="silk">
+          <span class="led" aria-hidden="true"></span>
+          <span class="silk__id">U1</span>
+          <span class="silk__ln"></span>
+          <span>Профиль</span>
+        </div>
+        <div class="about__txt">
+          <p>
+            У меня <strong>бакалавр Computer Science</strong> и опыт техподдержки — стажировка в
+            <strong>Kyivstar</strong>, где за день проходит столько чужих проблем, что учишься
+            быстро отделять симптом от причины.
+          </p>
+          <p>
+            Последние пару лет беру частные заказы в Праге: собираю компьютеры с нуля,
+            настраиваю Wi-Fi в квартирах и офисах, прокладываю локальные сети,
+            поднимаю Linux-серверы. Самый крупный проект — <strong>сеть на объекте
+            из 20 юнитов</strong>: схема, прокладка кабеля, настройка оборудования,
+            изолированные сегменты и удалённый мониторинг с управлением.
+          </p>
+          <p>
+            Работаю один, поэтому вы всегда говорите с тем же человеком, который делает работу.
+            Объясняю простыми словами, что сломалось и почему — и что можно не менять, чтобы
+            не тратить деньги зря.
+          </p>
+
+          <!-- ПЛЕЙСХОЛДЕР ФОТО:
+               раскомментируйте блок и подставьте свой снимок (лучше 800×1000, .webp)
+          <div class="photo"><img src="photo.jpg" alt="Nazarii, IT-мастер в Праге"></div>
+          -->
+        </div>
+      </div>
+
+      <div class="chip rv" data-node>
+        <span class="chip__key" aria-hidden="true"></span>
+        <div class="silk">
+          <span class="led" aria-hidden="true"></span>
+          <span class="silk__id">U2</span>
+          <span class="silk__ln"></span>
+          <span>Почему я</span>
+        </div>
+        <ul class="chk">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span><b>Сначала диагностика.</b> Говорю, в чём дело, до того как что-то менять.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span><b>Без терминов.</b> Объясняю так, чтобы было понятно без IT-образования.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span><b>Цена заранее.</b> Сумму согласуем до работы, по ходу она не растёт.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span><b>И железо, и софт, и сети.</b> Не придётся искать трёх разных мастеров.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span><b>Гарантия на работу.</b> Если после ремонта что-то не так — возвращаюсь.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     3. УСЛУГИ
+     ============================================================ -->
+<section id="services">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="silk">
+        <span class="silk__id">02</span>
+        <span class="silk__ln"></span>
+        <span>Услуги</span>
+      </div>
+      <h2>Что я делаю</h2>
+      <p>Не нашли свою задачу в списке? Напишите — скорее всего, тоже возьмусь.</p>
+    </div>
+
+    <div class="grid-srv">
+
+      <article class="chip srv rv" data-node>
+        <div class="silk"><span class="led" aria-hidden="true"></span><span class="silk__id">Q1</span><span class="silk__ln"></span></div>
+        <div class="srv__ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6M9 10h6M9 18h2"/></svg>
+        </div>
+        <h3>Сборка и апгрейд ПК</h3>
+        <p>Подберу комплектующие под задачу и бюджет — игры, работа, монтаж. Соберу, установлю систему и драйверы, проверю под нагрузкой.</p>
+      </article>
+
+      <article class="chip srv rv" data-node>
+        <div class="silk"><span class="led" aria-hidden="true"></span><span class="silk__id">Q2</span><span class="silk__ln"></span></div>
+        <div class="srv__ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m9.5 8.5 2 2-2 2M13 12.5h2"/></svg>
+        </div>
+        <h3>Ремонт компьютеров</h3>
+        <p>Не включается, тормозит, шумит, перегревается, синие экраны. Найду причину, почищу, заменю что нужно, переустановлю систему с сохранением данных.</p>
+      </article>
+
+      <article class="chip srv rv" data-node>
+        <div class="silk"><span class="led" aria-hidden="true"></span><span class="silk__id">Q3</span><span class="silk__ln"></span></div>
+        <div class="srv__ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a16 16 0 0 1 20 0M5 12.5a11 11 0 0 1 14 0M8.5 16.2a6 6 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></svg>
+        </div>
+        <h3>Интернет и Wi-Fi</h3>
+        <p>Настрою Wi-Fi так, чтобы ловил во всей квартире, а не только у роутера. Подключение провайдера, mesh, усиление сигнала, гостевая сеть.</p>
+      </article>
+
+      <article class="chip srv rv" data-node>
+        <div class="silk"><span class="led" aria-hidden="true"></span><span class="silk__id">Q4</span><span class="silk__ln"></span></div>
+        <div class="srv__ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M12 8v4M5 16v-4h14v4"/></svg>
+        </div>
+        <h3>Локальные сети под ключ</h3>
+        <p>Проектирую и прокладываю сеть — квартира, офис, целый дом. Кабель, розетки, роутеры и свитчи, VLAN, раздельные сети для жильцов.</p>
+      </article>
+
+      <article class="chip srv rv" data-node>
+        <div class="silk"><span class="led" aria-hidden="true"></span><span class="silk__id">Q5</span><span class="silk__ln"></span></div>
+        <div class="srv__ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="7" rx="2"/><rect x="2.5" y="13.5" width="19" height="7" rx="2"/><path d="M6.5 7h.01M6.5 17h.01"/></svg>
+        </div>
+        <h3>Linux-серверы</h3>
+        <p>Разверну и настрою сервер: веб, файловое хранилище, домашний NAS, VPN, бэкапы, мониторинг. Базовая автоматизация рутины на Python.</p>
+      </article>
+
+      <article class="chip srv srv--wide rv" data-node>
+        <div class="srv__ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 20.5l1.5-5.1A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
+        </div>
+        <div class="srv--wide__txt">
+          <h3>Консультация и удалённая помощь</h3>
+          <p>Не уверены, что вообще сломалось, или нужно помочь один раз без выезда? Разберёмся по переписке или через удалённый доступ — часто этого достаточно.</p>
+        </div>
+        <a class="btn btn--ghost" href="#contact">Спросить</a>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     4. КАК ПРОХОДИТ ЗАКАЗ
+     ============================================================ -->
+<section id="process">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="silk">
+        <span class="silk__id">03</span>
+        <span class="silk__ln"></span>
+        <span>Процесс</span>
+      </div>
+      <h2>Четыре шага — и всё работает</h2>
+    </div>
+
+    <div class="steps">
+      <div class="chip step rv" data-node>
+        <div class="silk"><span class="led" aria-hidden="true"></span><span class="silk__id">01</span><span class="silk__ln"></span></div>
+        <h3>Заявка</h3>
+        <p>Пишете в Telegram, WhatsApp или звоните. Опишите проблему своими словами — этого хватит.</p>
+      </div>
+      <div class="chip step rv" data-node>
+        <div class="silk"><span class="led" aria-hidden="true"></span><span class="silk__id">02</span><span class="silk__ln"></span></div>
+        <h3>Бесплатная оценка</h3>
+        <p>По описанию и фото скажу вероятную причину, цену и сроки. До работы, а не после.</p>
+      </div>
+      <div class="chip step rv" data-node>
+        <div class="silk"><span class="led" aria-hidden="true"></span><span class="silk__id">03</span><span class="silk__ln"></span></div>
+        <h3>Работа</h3>
+        <p>Приезжаю к вам или решаю удалённо. Договариваемся на удобное время, включая вечер и выходные.</p>
+      </div>
+      <div class="chip step rv" data-node>
+        <div class="silk"><span class="led" aria-hidden="true"></span><span class="silk__id">04</span><span class="silk__ln"></span></div>
+        <h3>Проверка и гарантия</h3>
+        <p>Вместе проверяем результат, показываю что и как работает. На выполненную работу даю гарантию.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     5. ЦЕНЫ
+     ============================================================ -->
+<section id="ceny">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="silk">
+        <span class="silk__id">04</span>
+        <span class="silk__ln"></span>
+        <span>Цены</span>
+      </div>
+      <h2>Прайс: стартовые ориентиры</h2>
+      <p>Все суммы указаны «от» — это точка отсчёта, а не финальный счёт. Итог зависит от объёма и сложности.</p>
+    </div>
+
+    <div class="chip price rv" data-node>
+      <div class="price__top">
+        <div>
+          <div class="silk">
+            <span class="led" aria-hidden="true"></span>
+            <span class="silk__id">U4</span>
+            <span class="silk__ln"></span>
+            <span>Калькуляция</span>
+          </div>
+          <h3>Опишите задачу — посчитаю бесплатно</h3>
+          <p>Скажу вилку сразу в переписке. Итоговую сумму согласуем до начала работы, и она не меняется по ходу.</p>
+        </div>
+        <!-- Telegram -->
+        <a class="btn btn--acc btn--lg" href="https://t.me/whxuu" target="_blank" rel="noopener">Узнать цену</a>
+      </div>
+
+      <!-- ПРАЙС. Чтобы поправить цифру — меняйте только текст внутри <i class="seg">.
+           Новая строка = копия любого <li>. Новая категория = копия блока .pcat
+           (третья категория растянута на всю ширину правилом .pcat:nth-child(3)). -->
+      <div class="prices">
+
+        <div class="pcat">
+          <h3 class="pcat__h"><span class="pcat__n">1</span> ПК</h3>
+          <ul class="plist">
+            <li><span class="plist__n">Замена комплектующих</span><span class="plist__d"></span><i class="seg">от 400 Kč</i></li>
+            <li><span class="plist__n">Диагностика</span><span class="plist__d"></span><i class="seg">от 450 Kč</i></li>
+            <li><span class="plist__n">Чистка + замена термопасты</span><span class="plist__d"></span><i class="seg">от 550 Kč</i></li>
+            <li><span class="plist__n">Переустановка ОС</span><span class="plist__d"></span><i class="seg">от 700 Kč</i></li>
+            <li><span class="plist__n">Удаление вирусов</span><span class="plist__d"></span><i class="seg">от 800 Kč</i></li>
+            <li><span class="plist__n">Сборка ПК<small>работа, без стоимости комплектующих</small></span><span class="plist__d"></span><i class="seg">от 900 Kč</i></li>
+          </ul>
+        </div>
+
+        <div class="pcat">
+          <h3 class="pcat__h"><span class="pcat__n">2</span> Сеть и интернет</h3>
+          <ul class="plist">
+            <li><span class="plist__n">Настройка домашнего Wi-Fi / роутера</span><span class="plist__d"></span><i class="seg">от 900 Kč</i></li>
+            <li><span class="plist__n">Прокладка и настройка сети на несколько квартир или этажей<small>итоговая цена по объекту — индивидуально</small></span><span class="plist__d"></span><i class="seg">от 1100 Kč/час</i></li>
+            <li><span class="plist__n">Удалённая консультация<small>20–30 минут</small></span><span class="plist__d"></span><i class="seg">от 400 Kč</i></li>
+            <li><span class="plist__n">Выезд и почасовая работа на месте</span><span class="plist__d"></span><i class="seg">от 900 Kč/час</i></li>
+          </ul>
+        </div>
+
+        <div class="pcat">
+          <h3 class="pcat__h"><span class="pcat__n">3</span> Веб-разработка и CRM</h3>
+          <ul class="plist">
+            <li><span class="plist__n">Одностраничный сайт<small>фронтенд</small></span><span class="plist__d"></span><i class="seg">от 5 000 Kč</i></li>
+            <li><span class="plist__n">Сайт с бэкендом<small>формы, база данных, админка</small></span><span class="plist__d"></span><i class="seg">от 12 000 Kč</i></li>
+            <li><span class="plist__n">Настройка готовой CRM под задачи клиента</span><span class="plist__d"></span><i class="seg">от 6 000 Kč</i></li>
+            <li><span class="plist__n">CRM с нуля<small>обсуждается индивидуально</small></span><span class="plist__d"></span><i class="seg">от 20 000 Kč</i></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Telegram -->
+      <p class="price__note">
+        Итоговая стоимость зависит от объёма и сложности задачи —
+        <a href="https://t.me/whxuu" target="_blank" rel="noopener">напишите в Telegram</a>, оценю бесплатно.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     6. КОНТАКТЫ — конечная точка шины
+     ============================================================ -->
+<section id="contact">
+  <div class="wrap">
+    <div class="chip contact rv" data-node>
+      <span class="chip__key" aria-hidden="true"></span>
+      <div>
+        <div class="silk">
+          <span class="led" aria-hidden="true"></span>
+          <span class="silk__id">J1</span>
+          <span class="silk__ln"></span>
+          <span>Выход</span>
+        </div>
+        <h2>Напишите — разберёмся</h2>
+        <p class="contact__lead">
+          Telegram и WhatsApp — самый быстрый способ. Можно сразу приложить фото проблемы
+          или текст ошибки: так я отвечу конкретнее.
+        </p>
+
+        <div class="contact__btns">
+          <!-- Telegram -->
+          <a class="btn btn--acc btn--lg" href="https://t.me/whxuu" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.9 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7L18.3 6c.4-.3-.1-.5-.6-.2L6.9 12.4l-4.6-1.4c-1-.3-1-1 .2-1.5L20.6 2.4c.8-.3 1.5.2 1.3 1.9z"/></svg>
+            Telegram
+          </a>
+          <!-- WhatsApp -->
+          <a class="btn btn--ghost btn--lg" href="https://wa.me/420720512085" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.8 14.3c-.2.7-1.4 1.3-2 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-5-4.4-5.1-4.6-.2-.2-1.2-1.6-1.2-3.1s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5l.9 2.2c.1.2.1.4 0 .6l-.4.6-.3.3c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.5.3.1.5.1.6-.1l.9-1c.2-.2.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>
+            WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <ul class="clist">
+        <li>
+          <a href="tel:+420720512085">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.9.6 2.8a2 2 0 0 1-.4 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2z"/></svg>
+            <span><small>Телефон</small><b>+420 720 512 085</b></span>
+          </a>
+        </li>
+        <li>
+          <a href="mailto:nazukvv@gmail.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>
+            <span><small>Почта</small><b>nazukvv@gmail.com</b></span>
+          </a>
+        </li>
+        <li>
+          <div class="row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10.5c0 6-8 11.5-8 11.5s-8-5.5-8-11.5a8 8 0 1 1 16 0z"/><circle cx="12" cy="10.5" r="2.8"/></svg>
+            <span><small>Где работаю</small><b>Прага и ближайшие районы</b></span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================================================
+     7. ФУТЕР
+     ============================================================ -->
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__in">
+      <p>© <span id="year">2026</span> Nazarii — IT-мастер, Прага</p>
+      <nav>
+        <a href="tel:+420720512085">+420 720 512 085</a>
+        <a href="mailto:nazukvv@gmail.com">nazukvv@gmail.com</a>
+        <a href="#top">Наверх ↑</a>
+      </nav>
+    </div>
+    <p class="ftr__silk">PCB rev 1.0 · assembled in Praha · 100 % hand-soldered</p>
+  </div>
+</footer>
+
+<!-- Липкая панель действий на телефоне -->
+<div class="sticky-cta">
+  <!-- Telegram -->
+  <a class="btn btn--acc" href="https://t.me/whxuu" target="_blank" rel="noopener">Написать</a>
+  <a class="btn btn--ghost" href="tel:+420720512085">Позвонить</a>
+</div>
+
+<!-- ============================================================
+     ТУМБЛЕР ПИТАНИЯ — перезагружает сайт со щелчком и вспышкой
+     ============================================================ -->
+<div class="pwr">
+  <div class="pwr__plate">
+    <span class="pwr__lbl">PWR</span>
+    <button class="pwr__sw" id="pwrSw" type="button"
+            aria-label="Перезагрузить плату" title="Перезагрузить плату">
+      <span class="pwr__lever" aria-hidden="true"></span>
+    </button>
+    <span class="pwr__lamp" id="pwrLamp" aria-hidden="true"></span>
+  </div>
+  <span class="pwr__cap">не трогать</span>
+</div>
+
+<div class="flashbang" id="flash" aria-hidden="true"></div>
+
+<div class="boot" id="boot" role="status" aria-live="polite">
+  <pre class="boot__log" id="bootLog"></pre>
+  <div class="boot__bar" id="bootBar"><i></i></div>
+  <div class="boot__hint">нажмите, чтобы пропустить</div>
+</div>
+
+<!-- ============================================================
+     Микроразметка для поиска (Google / Seznam).
+     ПЛЕЙСХОЛДЕР: url — заполнить, когда будет домен.
+     ============================================================ -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Nazarii — IT-мастер",
+  "description": "Частный IT-специалист в Праге: сборка и ремонт компьютеров, настройка интернета и Wi-Fi, прокладка локальных сетей, Linux-серверы, сайты и CRM.",
+  "telephone": "+420720512085",
+  "email": "nazukvv@gmail.com",
+  "url": "https://example.com/",
+  "sameAs": ["https://t.me/whxuu", "https://wa.me/420720512085"],
+  "areaServed": { "@type": "City", "name": "Praha" },
+  "address": { "@type": "PostalAddress", "addressLocality": "Praha", "addressCountry": "CZ" },
+  "priceRange": "$$",
+  "knowsLanguage": ["ru", "uk", "en"]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var doc  = document;
+  var root = doc.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ==========================================================
+     МОБИЛЬНОЕ МЕНЮ
+     ========================================================== */
+  var burger = doc.getElementById('burger');
+  var mnav   = doc.getElementById('mnav');
+
+  burger.addEventListener('click', function () {
+    var open = mnav.classList.toggle('is-open');
+    burger.setAttribute('aria-expanded', String(open));
+  });
+  mnav.addEventListener('click', function (e) {
+    if (e.target.closest('a')) {
+      mnav.classList.remove('is-open');
+      burger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  /* ==========================================================
+     ШАПКА
+     ========================================================== */
+  var hdr = doc.getElementById('hdr');
+  function headerState(){ hdr.classList.toggle('is-stuck', window.scrollY > 8); }
+
+  /* ==========================================================
+     ШИНА ПИТАНИЯ: строим дорожку по фактическому положению блоков
+     ========================================================== */
+  var bus     = doc.getElementById('bus');
+  var busBase = doc.getElementById('busBase');
+  var busHalo = doc.getElementById('busHalo');
+  var busLive = doc.getElementById('busLive');
+  var padsG   = doc.getElementById('pads');
+  var pulsesG = doc.getElementById('pulses');
+
+  var PULSES  = 3;
+  var nodes   = [];
+  var total   = 0, startY = 0, endY = 1, liveLen = 0;
+  var pulseEls = [];
+
+  function build() {
+    var W = root.clientWidth;
+
+    /* Сначала схлопываем шину: иначе она попадает в scrollHeight страницы
+       и при каждой пересборке страница становится всё выше. */
+    bus.setAttribute('height', 0);
+    bus.style.height = '0px';
+    var H = Math.max(doc.body.scrollHeight, root.scrollHeight);
+
+    bus.setAttribute('width', W);
+    bus.setAttribute('height', H);
+    bus.style.width  = W + 'px';
+    bus.style.height = H + 'px';
+
+    /* дорожка идёт по левому полю, в 34px слева от края микросхем */
+    /* нижняя граница 15px — чтобы дорожка не сливалась с кромкой платы */
+    var contentLeft = Math.max(16, (W - 1120) / 2 + 16);
+    var gx = Math.round(Math.max(15, contentLeft - 34));
+
+    nodes = Array.prototype.map.call(doc.querySelectorAll('[data-node]'), function (el) {
+      var led = el.querySelector('.led') || el;
+      var r = led.getBoundingClientRect();
+      return {
+        el: el,
+        led: el.querySelector('.led'),
+        x: Math.round(r.left + window.scrollX),
+        y: Math.round(r.top + window.scrollY + r.height / 2)
+      };
+    }).sort(function (a, b) { return a.y - b.y; });
+
+    if (!nodes.length) return;
+
+    startY = Math.max(24, nodes[0].y - 120);
+    endY   = nodes[nodes.length - 1].y + 90;
+
+    /* Дорожка: вертикаль + аккуратные изломы под 45°, как в реальной разводке */
+    var d = 'M' + gx + ' ' + startY;
+    nodes.forEach(function (n, i) {
+      d += ' L' + gx + ' ' + n.y;
+      var next = nodes[i + 1];
+      if (next && next.y - n.y > 150) {
+        var mid = (n.y + next.y) / 2;
+        var j = 18;
+        d += ' L' + gx + ' ' + Math.round(mid - j * 2);
+        d += ' L' + (gx + j) + ' ' + Math.round(mid - j);
+        d += ' L' + (gx + j) + ' ' + Math.round(mid + j);
+        d += ' L' + gx + ' ' + Math.round(mid + j * 2);
+      }
+    });
+    d += ' L' + gx + ' ' + endY;
+
+    busBase.setAttribute('d', d);
+    busHalo.setAttribute('d', d);
+    busLive.setAttribute('d', d);
+    total = busLive.getTotalLength();
+
+    /* Отводы к каждой микросхеме + переходные отверстия */
+    var svg = '';
+    nodes.forEach(function (n, i) {
+      var to = Math.max(gx + 10, n.x - 12);
+      svg += '<path class="stub" data-i="' + i + '" d="M' + gx + ' ' + n.y + ' L' + to + ' ' + n.y + '"/>';
+      svg += '<circle class="via" data-i="' + i + '" cx="' + gx + '" cy="' + n.y + '" r="4.5"/>';
+      n.len = lenAtY(n.y);
+    });
+    padsG.innerHTML = svg;
+
+    /* Импульсы тока */
+    var p = '';
+    for (var k = 0; k < PULSES; k++) p += '<circle class="pulse" r="3.4" cx="-50" cy="-50"/>';
+    pulsesG.innerHTML = p;
+    pulseEls = Array.prototype.slice.call(pulsesG.children);
+
+    update();
+  }
+
+  /* длина дорожки до заданной высоты (y на пути монотонно растёт) */
+  function lenAtY(y) {
+    var lo = 0, hi = total;
+    for (var k = 0; k < 18; k++) {
+      var m = (lo + hi) / 2;
+      if (busLive.getPointAtLength(m).y < y) lo = m; else hi = m;
+    }
+    return lo;
+  }
+
+  /* ==========================================================
+     СКРОЛЛ = ТОК. Чем ниже страница, тем дальше ушёл импульс.
+     ========================================================== */
+  function update() {
+    if (!total) return;
+    var span = Math.max(1, endY - startY);
+    var p = (window.scrollY + window.innerHeight * 0.72 - startY) / span;
+    p = Math.max(0, Math.min(1, p));
+
+    busLive.setAttribute('stroke-dashoffset', 1 - p);
+    busHalo.setAttribute('stroke-dashoffset', 1 - p);
+    liveLen = p * total;
+
+    var stubs = padsG.querySelectorAll('.stub');
+    var vias  = padsG.querySelectorAll('.via');
+    nodes.forEach(function (n, i) {
+      var on = liveLen >= n.len - 2;
+      if (stubs[i]) stubs[i].classList.toggle('on', on);
+      if (vias[i])  vias[i].classList.toggle('on', on);
+      if (n.led)    n.led.classList.toggle('on', on);
+    });
+
+    doc.body.classList.toggle('is-charged', p > 0.985);
+    headerState();
+  }
+
+  /* Единый кадровый цикл: следит за скроллом и гоняет импульсы.
+     Опрос scrollY вместо флага в обработчике — иначе при прокрутке
+     в фоновой вкладке rAF не срабатывает и обновление залипает навсегда. */
+  var lastScroll = -1;
+
+  function frame(ts) {
+    if (window.scrollY !== lastScroll) {
+      lastScroll = window.scrollY;
+      update();
+    }
+    if (!reduce && liveLen > 60 && !doc.body.classList.contains('is-off')) {
+      var base = (ts * 0.00013) % 1;
+      for (var i = 0; i < pulseEls.length; i++) {
+        var dist = ((base + i / pulseEls.length) % 1) * liveLen;
+        var pt = busLive.getPointAtLength(dist);
+        pulseEls[i].setAttribute('cx', pt.x);
+        pulseEls[i].setAttribute('cy', pt.y);
+        pulseEls[i].style.opacity = '1';
+      }
+    } else {
+      for (var j = 0; j < pulseEls.length; j++) pulseEls[j].style.opacity = '0';
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ==========================================================
+     ПОЯВЛЕНИЕ БЛОКОВ
+     ========================================================== */
+  var io = null;
+  function initReveal() {
+    if (io) io.disconnect();
+    var items = doc.querySelectorAll('.rv');
+    if (!('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(items, function (el) { el.classList.add('in'); });
+      return;
+    }
+    io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    Array.prototype.forEach.call(items, function (el) { io.observe(el); });
+  }
+
+  /* Подсветка активного пункта меню */
+  var links = Array.prototype.slice.call(doc.querySelectorAll('.nav a'));
+  var secs = links.map(function (a) { return doc.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window && secs.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle('is-active', a.getAttribute('href') === '#' + en.target.id);
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    secs.forEach(function (s) { spy.observe(s); });
+  }
+
+  /* ==========================================================
+     ЗВУК — синтезируется в браузере, внешних файлов нет
+     ========================================================== */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ac = null;
+  function audio() {
+    if (!AC) return null;
+    if (!ac) ac = new AC();
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+
+  /* щелчок тумблера: резкий транзиент + низкий «стук» корпуса */
+  function clack() {
+    var c = audio(); if (!c) return;
+    var t = c.currentTime;
+
+    var len = Math.floor(c.sampleRate * 0.05);
+    var buf = c.createBuffer(1, len, c.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 7);
+
+    var src = c.createBufferSource(); src.buffer = buf;
+    var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 1.1;
+    var g = c.createGain(); g.gain.value = 0.5;
+    src.connect(bp).connect(g).connect(c.destination);
+    src.start(t);
+
+    var o = c.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(58, t + 0.07);
+    var og = c.createGain();
+    og.gain.setValueAtTime(0.35, t);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    o.connect(og).connect(c.destination);
+    o.start(t); o.stop(t + 0.12);
+  }
+
+  /* короткий POST-сигнал при включении */
+  function beep() {
+    var c = audio(); if (!c) return;
+    var t = c.currentTime;
+    var o = c.createOscillator(); o.type = 'square'; o.frequency.value = 880;
+    var g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g).connect(c.destination);
+    o.start(t); o.stop(t + 0.18);
+  }
+
+  /* ==========================================================
+     ПЕРЕЗАГРУЗКА ПЛАТЫ
+     ========================================================== */
+  var sw    = doc.getElementById('pwrSw');
+  var boot  = doc.getElementById('boot');
+  var log   = doc.getElementById('bootLog');
+  var bar   = doc.getElementById('bootBar');
+  var flash = doc.getElementById('flash');
+  var busy  = false;
+  var timers = [];
+
+  var LINES = [
+    'NZ-BIOS v1.04  (c) Nazarii, Praha',
+    '------------------------------------------------',
+    'CPU  ..... NZ-CORE 4.2 GHz ............... <b class="ok">OK</b>',
+    'RAM  ..... 64 GB DDR5 .................... <b class="ok">OK</b>',
+    'NVMe ..... 2 TB .......................... <b class="ok">OK</b>',
+    'NET  ..... PRAHA-LAN / 20 PORTS .......... <b class="ok">LINK UP</b>',
+    'WiFi ..... 2.4 + 5 GHz ................... <b class="ok">100 %</b>',
+    'POST ..... неисправностей не найдено ..... <b class="ok">OK</b>',
+    '',
+    '<span class="dim">&gt; система готова. звоните: +420 720 512 085</span>'
+  ];
+
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function clearAll() { timers.forEach(clearTimeout); timers = []; }
+
+  function reboot() {
+    if (busy) return;
+    busy = true;
+    clack();
+
+    var step = reduce ? 20 : 150;          // скорость печати строк
+    var offMs = reduce ? 120 : 380;
+
+    sw.classList.add('is-off');
+    doc.body.classList.add('is-off');
+
+    later(function () {
+      log.innerHTML = '';
+      bar.classList.remove('on');
+      bar.firstElementChild.style.width = '0%';
+      boot.classList.add('show');
+
+      LINES.forEach(function (ln, i) {
+        later(function () { log.innerHTML += ln + '\n'; }, i * step);
+      });
+
+      later(function () {
+        bar.classList.add('on');
+        requestAnimationFrame(function () { bar.firstElementChild.style.width = '100%'; });
+      }, LINES.length * step);
+
+      later(finish, LINES.length * step + (reduce ? 150 : 900));
+    }, offMs);
+  }
+
+  function finish() {
+    clearAll();
+    boot.classList.remove('show');
+    sw.classList.remove('is-off');
+    doc.body.classList.remove('is-off');
+    beep();
+
+    /* вспышка светодиодов */
+    flash.classList.remove('go');
+    void flash.offsetWidth;
+    flash.classList.add('go');
+
+    window.scrollTo(0, 0);
+
+    /* заново «прошиваем» блоки: гаснут и проявляются по очереди */
+    var rvs = doc.querySelectorAll('.rv');
+    Array.prototype.forEach.call(rvs, function (el) { el.classList.remove('in'); });
+    initReveal();
+
+    var leds = doc.querySelectorAll('.led');
+    Array.prototype.forEach.call(leds, function (el, i) {
+      later(function () {
+        el.classList.add('flash');
+        later(function () { el.classList.remove('flash'); }, 500);
+      }, i * 45);
+    });
+
+    later(function () { build(); update(); busy = false; }, 120);
+  }
+
+  sw.addEventListener('click', reboot);
+
+  /* пропустить загрузочный экран */
+  boot.addEventListener('click', function () { if (busy) finish(); });
+  doc.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && busy) finish();
+  });
+
+  /* ==========================================================
+     СТАРТ
+     ========================================================== */
+  doc.getElementById('year').textContent = new Date().getFullYear();
+  initReveal();
+  build();
+  headerState();
+
+  window.addEventListener('scroll', headerState, { passive: true });
+  requestAnimationFrame(frame);
+
+  var rt;
+  function rebuild() { clearTimeout(rt); rt = setTimeout(build, 180); }
+  window.addEventListener('resize', rebuild);
+  window.addEventListener('load', build);
+  if ('ResizeObserver' in window) new ResizeObserver(rebuild).observe(doc.body);
+})();
+</script>
+
+</body>
+</html>
